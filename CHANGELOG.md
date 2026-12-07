@@ -4,6 +4,16 @@ All notable changes to this gem are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- The `oauth2` dependency moved from `~> 2.0.5` to `~> 2.1` for
+  [GHSA-h4fh-g8xf-8255](https://github.com/ruby-oauth/oauth2/security/advisories/GHSA-h4fh-g8xf-8255):
+  before 2.1.0, `oauth2` follows a cross-origin redirect and replays the request's credentials
+  to it; 2.1.0 refuses to follow it. Applications that depend on `oauth2` directly need to
+  upgrade with it.
+
 ## [7.0.0] - 2026-09-01
 
 Every request now targets the `/v3` API, which renames several fields. See
