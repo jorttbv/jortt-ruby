@@ -3,6 +3,6 @@
 module Jortt
   # Define the version of +Jortt::Client+
   class Client
-    VERSION = '7.0.0'
+    VERSION = '8.0.0'
   end
 end

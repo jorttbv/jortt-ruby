@@ -20,13 +20,11 @@ module Jortt
     OAUTH_PROVIDER_URL = 'https://app.jortt.nl/oauth-provider/oauth'
     # Jortt rejects a token request asking for scopes the application was not registered
     # with, so adding a scope here breaks integrations that have not registered it.
+    # A scope is a module and a level. The API lets a level do what the ones below it do,
+    # but a token is only issued for the level the application holds.
     DEFAULT_SCOPE = %w[
-      invoices:read
-      invoices:write
-      customers:read
-      customers:write
-      organizations:read
-      expenses:read
+      invoicing:write
+      bookkeeping:read
     ].join(' ').freeze
 
     attr_accessor :token, :base_path
@@ -43,12 +41,12 @@ module Jortt
     #   Jortt::Client.new(
     #     "client-id",
     #     "client-secret",
-    #     scope: "invoices:read customers:read",
+    #     scope: "invoicing:read",
     #     access_token: "access-token",
     #     refresh_token: "refresh-token",
     #     expires_at: 1657896798
     #   )
-    # @see https://developer.jortt.nl/#intro-authorization-code-grant-type
+    # @see https://developer.jortt.nl/#authorization-code-grant-type
     #   documentation on Authorization code grant type
     #
     # @param [String] id Your Client ID
@@ -109,7 +107,7 @@ module Jortt
     #
     # @return [ Jortt::Client::Customers ] entry to the customer resource.
     #
-    # @see https://developer.jortt.nl/#tag-v3-customers
+    # @see https://developer.jortt.nl/#tag-customers
     # @since 1.0.0
     def customers
       @customers ||= Jortt::Client::Customers.new(self)
@@ -122,7 +120,7 @@ module Jortt
     #
     # @return [ Jortt::Client::Invoices ] entry to the invoice resource.
     #
-    # @see https://developer.jortt.nl/#tag-v3-invoices
+    # @see https://developer.jortt.nl/#tag-invoices
     # @since 1.0.0
     def invoices
       @invoices ||= Jortt::Client::Invoices.new(self)
@@ -135,7 +133,7 @@ module Jortt
     #
     # @return [ Jortt::Client::Expenses ] entry to the expenses resource.
     #
-    # @see https://developer.jortt.nl/#tag-v3-expenses
+    # @see https://developer.jortt.nl/#tag-expenses
     def expenses
       @expenses ||= Jortt::Client::Expenses.new(self)
     end
@@ -147,7 +145,7 @@ module Jortt
     #
     # @return [ Jortt::Client::LedgerAccounts ] entry to the leger_accounts resource.
     #
-    # @see https://developer.jortt.nl/#tag-v3-ledger-accounts
+    # @see https://developer.jortt.nl/#tag-invoices
     # @since 5.0.0
     def ledger_accounts
       Jortt::Client::LedgerAccounts.new(self)
@@ -160,7 +158,7 @@ module Jortt
     #
     # @return [ Jortt::Client::Organizations ] entry to the organizations resource.
     #
-    # @see https://developer.jortt.nl/#tag-v3-organizations
+    # @see https://developer.jortt.nl/#tag-organizations
     def organizations
       Jortt::Client::Organizations.new(self)
     end
@@ -172,7 +170,7 @@ module Jortt
     #
     # @return [ Jortt::Client::Tradenames ] entry to the tradenames resource.
     #
-    # @see https://developer.jortt.nl/#tag-v3-tradenames
+    # @see https://developer.jortt.nl/#tag-tradenames
     def tradenames
       Jortt::Client::Tradenames.new(self)
     end
@@ -200,8 +198,7 @@ module Jortt
     def handle_response
       response = yield
 
-      # Some endpoints signal success without a body: a 204, or a 200 with a JSON
-      # `null` body, e.g. POST /v3/expenses/id/{id}. There is no data then, just success.
+      # A delete signals success without a body, with a 204. There is no data then, just success.
       return true unless response.parsed.is_a?(Hash)
 
       response.parsed.fetch('data')
@@ -209,16 +206,16 @@ module Jortt
       raise Error.from_response(e.response)
     end
 
+    # The links of a page are page numbers: +next+ is the page to ask for next, or 0
+    # when this page is the last.
     def paginated(path, params = {})
       Enumerator.new do |yielder|
         page = 1
 
-        loop do
+        until page.zero?
           response = get_page(path, params.merge(page: page))
           response['data'].each { |item| yielder << item }
-          break if response['_links']['next'].nil?
-
-          page += 1
+          page = response.dig('_links', 'next').to_i
         end
       end
     end

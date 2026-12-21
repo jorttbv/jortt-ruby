@@ -1,0 +1,231 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://app.jortt.nl/oauth-provider/oauth/token
+    body:
+      encoding: UTF-8
+      string: grant_type=client_credentials&scope=invoicing%3Aadmin%20bookkeeping%3Aread
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:05:18 GMT
+      Status:
+      - 200 OK
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      Cache-Control:
+      - no-store
+      Vary:
+      - Accept,X-Requested-With
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      Pragma:
+      - no-cache
+      X-Request-Id:
+      - a5413dc7-65af-4e6e-8840-6e55efba6e86
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Etag:
+      - W/"28e792bfc4ea1de6bc7a62be6085b498"
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 916d412afdd39cf0d9689036f0f43bb4.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - 1Vms1zUgCvzZ2svWnk7ppv5fRmnKMHbQaLEOkNNhNT32pNXf7XDNAg==
+    body:
+      encoding: UTF-8
+      string: '{"access_token":"access_token","token_type":"Bearer","expires_in":7200,"scope":"invoicing:admin
+        bookkeeping:read","created_at":1797861918}'
+  recorded_at: Mon, 21 Dec 2026 14:05:18 GMT
+- request:
+    method: post
+    uri: https://api.jortt.nl/v5/customers
+    body:
+      encoding: UTF-8
+      string: '{"is_private":true,"customer_name":"John Doe"}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1682'
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:05:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 45226c7d0d55630bcddae987a8d4aaa8
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 201 Created
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 75e0fbd228777058c683bbe0f9e553f0.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - 6S90Qk--ofw5T2Cx_dIQpu1YmDI5KyZSx1sL_bqbxeXkLLyt37Z2fQ==
+    body:
+      encoding: UTF-8
+      string: '{"data":{"id":"49e534b6-2d99-4a6e-8de5-74fe5126f5e9","is_private":true,"customer_name":"John
+        Doe","address_street":null,"address_postal_code":null,"address_city":null,"address_country_code":"NL","address_country_name":"Nederland","address_extra_information":null,"attn":null,"email":null,"cc_emails":[],"shift_vat":false,"vat_number":null,"coc_number":null,"salutation":null,"initials":null,"first_name":null,"last_name":null,"date_of_birth":null,"citizen_service_number":null,"phonenumber":null,"website":null,"email_salutation":"Geachte
+        heer, mevrouw,","additional_information":null,"payment_term":30,"invoice_language":"nl","reference":null,"mollie_direct_debit_status":null,"mollie_customer_id":null,"mollie_mandate_id":null,"tradename_id":null,"default_discount_description":null,"peppol_scheme_code":null,"peppol_identifier":null,"created_at":"2026-12-21T15:05:18.984+01:00","updated_at":"2026-12-21T15:05:18.984+01:00","payment_method_invoice":"pay_later","default_ledger_account_id":null,"default_discount_percentage":null,"label_ids":[],"archived":false,"_links":{"self":{"href":"/raisin/v5/customers/49e534b6-2d99-4a6e-8de5-74fe5126f5e9","title":"This
+        customer"},"archived":{"href":"/raisin/v5/customers/49e534b6-2d99-4a6e-8de5-74fe5126f5e9/archived","title":"Archive
+        or restore","method":"PUT"},"totals":{"href":"/raisin/v5/customers/49e534b6-2d99-4a6e-8de5-74fe5126f5e9/totals","title":"Invoice
+        totals"},"vat_percentages":{"href":"/raisin/v5/customers/49e534b6-2d99-4a6e-8de5-74fe5126f5e9/vat_percentages","title":"Valid
+        VAT percentages"},"direct_debit_mandate":null,"ledger_accounts":{"href":"/raisin/v5/invoices/ledger_accounts","title":"Ledger
+        accounts for lines"}}}}'
+  recorded_at: Mon, 21 Dec 2026 14:05:19 GMT
+- request:
+    method: post
+    uri: https://api.jortt.nl/v5/invoices
+    body:
+      encoding: UTF-8
+      string: '{"customer_id":"49e534b6-2d99-4a6e-8de5-74fe5126f5e9","line_items":[{"description":"Your
+        product","quantity":"4","amount":{"value":"499.00","currency":"EUR"},"vat":{"value":"0.21"}}]}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '2815'
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:05:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 6f76edc038e46fb21d78d3d7a12a4307
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 201 Created
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 297dc74786919df7ba1867fc37f80bb6.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - 8_Je6Caa3Ygb4jAJdY4DDYYrUOTdiPvQKlssf1gITSwDG-n71Q_YGA==
+    body:
+      encoding: UTF-8
+      string: '{"data":{"id":"b758f4d6-c57b-4c78-a4f0-74820ba98761","invoice_status":"draft","customer_id":"49e534b6-2d99-4a6e-8de5-74fe5126f5e9","tradename_id":null,"invoice_number":null,"invoice_date":null,"invoice_due_date":null,"invoice_date_sent":null,"net_amounts":false,"invoice_marked_free_of_vat":false,"credited_invoice_id":null,"remarks":null,"introduction":null,"number_of_reminders_sent":0,"last_reminded_at":null,"language":"nl","peppol_status":null,"purchase_reference":null,"reference":null,"delivery_period":null,"delivery_period_end":null,"payment_term":null,"invoice_total":{"value":"1996.00","currency":"EUR"},"invoice_total_incl_vat":{"value":"2415.16","currency":"EUR"},"invoice_due_amount":{"value":"2415.16","currency":"EUR"},"send_method":null,"payment_method":null,"customer_company_name":null,"customer_attn":null,"customer_address_street":null,"customer_address_city":null,"customer_address_postal_code":null,"customer_address_country_code":null,"customer_address_country_name":null,"customer_address_extra_information":null,"customer_vat_shifted":false,"customer_vat_number":null,"customer_in_eu":null,"customer_reference":null,"customer_is_private":true,"customer_mail_to":null,"customer_mail_cc_addresses":[],"line_items":[{"description":"Your
+        product","quantity":"4.0","ledger_account_id":"6411a5e7-47a5-4715-8f11-71b8a70ca773","vat":{"value":"0.21","category":null},"amount":{"value":"499.00","currency":"EUR"},"total_amount_ex_vat":{"value":"1996.00","currency":"EUR"}}],"discounts":[],"attachments":[],"credit_invoice_ids":[],"label_ids":[],"possible_actions":["edit","delete","preview","send"],"created_at":"2026-12-21T15:05:19.240+01:00","_links":{"self":{"href":"/raisin/v5/invoices/b758f4d6-c57b-4c78-a4f0-74820ba98761","title":"This
+        invoice"},"customer":{"href":"/raisin/v5/customers/49e534b6-2d99-4a6e-8de5-74fe5126f5e9","title":"The
+        customer"},"send":{"href":"/raisin/v5/invoices/b758f4d6-c57b-4c78-a4f0-74820ba98761/send","title":"Send
+        the invoice","method":"POST"},"copy":null,"credit":null,"credited_invoice":null,"labels":{"href":"/raisin/v5/invoices/b758f4d6-c57b-4c78-a4f0-74820ba98761/labels","title":"Replace
+        the labels","method":"PUT"},"download":null,"next_possible_invoice_number":{"href":"/raisin/v5/invoices/b758f4d6-c57b-4c78-a4f0-74820ba98761/next_possible_invoice_number","title":"Preview
+        the next invoice number"},"send_settings":{"href":"/raisin/v5/invoices/b758f4d6-c57b-4c78-a4f0-74820ba98761/send_settings","title":"Send
+        settings for email"},"line_item_suggestions":{"href":"/raisin/v5/invoices/b758f4d6-c57b-4c78-a4f0-74820ba98761/line_item_suggestions","title":"Suggest
+        lines"},"ledger_accounts":{"href":"/raisin/v5/invoices/ledger_accounts","title":"Ledger
+        accounts for lines"},"payment_method_ledger_accounts":null,"payment_method_sources":null,"payments":null}}}'
+  recorded_at: Mon, 21 Dec 2026 14:05:19 GMT
+- request:
+    method: delete
+    uri: https://api.jortt.nl/v5/customers/49e534b6-2d99-4a6e-8de5-74fe5126f5e9
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 204
+      message: No Content
+    headers:
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:05:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 0abe3bf7bad2a5dc4a642af1ed8293bb
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 204 No Content
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 34dde22d7e4e8bb757cb687a7932a122.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - BjsuJnxOEo6zluNsdGOHvw-HzIn5guxqcE3pSUPW1S_RM-g6vMOIbQ==
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Mon, 21 Dec 2026 14:05:19 GMT
+recorded_with: VCR 6.4.1

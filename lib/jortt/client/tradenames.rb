@@ -10,14 +10,16 @@ module Jortt # :nodoc:
     # @see { Jortt::Client.tradenames }
     class Tradenames < Base
       ##
-      # Returns all tradenames using the GET /v3/tradenames endpoint.
-      # https://developer.jortt.nl/#v3-list-tradenames
+      # Returns all tradenames using the GET /v5/tradenames endpoint.
+      # https://developer.jortt.nl/#listtradenames
+      #
+      # Needs +invoicing:write+ or +account:write+.
       #
       # @example
       #   client.tradenames.index
       #
       def index
-        client.get(make_path('/v3/tradenames'))
+        client.get(make_path('/v5/tradenames')).fetch('tradenames')
       end
     end
   end

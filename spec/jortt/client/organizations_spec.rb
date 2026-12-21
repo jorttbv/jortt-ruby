@@ -8,11 +8,9 @@ describe Jortt::Client::Organizations, :vcr do
   describe '#me' do
     subject { client.organizations.me }
 
+    # Any administration records this spec, so assert the shape rather than its name.
     it 'returns the logged in organization' do
-      expect(subject).to include(
-        'id' => '2af412cf-23f8-4b0d-9df2-a1afaf0ce67f',
-        'company_name' => 'Jortt MKB B.V.',
-      )
+      expect(subject).to include('id' => a_string_matching(UUID), 'company_name' => a_kind_of(String))
     end
   end
 end

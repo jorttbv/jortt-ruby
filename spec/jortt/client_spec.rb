@@ -4,12 +4,32 @@ require 'spec_helper'
 require 'securerandom'
 
 describe Jortt::Client, :vcr do
-  context 'client credentials grant type' do
+  # What the client asks for and keeps, so a stubbed provider will do. A recording would hold
+  # the scope of whichever application recorded it rather than the default.
+  context 'client credentials grant type', vcr: false do
     # This spec does not read DEFAULT_SCOPE. An update to DEFAULT_SCOPE requires an update here as well.
-    let(:scope) do
-      'invoices:read invoices:write customers:read customers:write organizations:read expenses:read'
+    let(:scope) { 'invoicing:write bookkeeping:read' }
+
+    # Before the let! below, which requests the token as soon as it runs.
+    before do
+      VCR.turn_off!
+      stub_request(:post, "#{jortt_oauth_provider_url}/token").to_return(
+        headers: {content_type: 'application/json'},
+        body: {access_token: 'access_token', token_type: 'Bearer', expires_in: 7200, scope: scope}.to_json,
+      )
     end
-    let!(:client) { jortt_client }
+
+    after { VCR.turn_on! }
+
+    # Not jortt_client, which takes JORTT_SCOPE over the default while recording.
+    let!(:client) do
+      Jortt.client(
+        ENV['JORTT_CLIENT_ID'],
+        ENV['JORTT_CLIENT_SECRET'],
+        site: jortt_site_url,
+        oauth_provider_url: jortt_oauth_provider_url,
+      )
+    end
 
     it 'requests access token' do
       expect(WebMock).to have_requested(:post, "#{jortt_oauth_provider_url}/token").with(
@@ -44,7 +64,7 @@ describe Jortt::Client, :vcr do
   end
 
   context 'authorization code grant type' do
-    let(:scope) { 'invoices:read organizations:read' }
+    let(:scope) { 'invoicing:read' }
     let(:refresh_token) { SecureRandom.hex(10) }
     let(:expires_at) { (Time.now + 7200).to_i }
     # Any string would prove the client stores what it is handed, but a fabricated token and a
@@ -79,7 +99,7 @@ describe Jortt::Client, :vcr do
       client.customers.show(customer_id)
 
       expect(WebMock).to have_requested(
-        :get, "#{jortt_site_url}/v3/customers/#{customer_id}"
+        :get, "#{jortt_site_url}/v5/customers/#{customer_id}"
       ).with(
         headers: {
           Authorization: "Bearer #{access_token}",

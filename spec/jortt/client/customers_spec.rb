@@ -15,7 +15,8 @@ describe Jortt::Client::Customers, :vcr do
     }
   end
 
-  let!(:jane) { client.customers.create(is_private: true, customer_name: 'Jane Doe')['id'] }
+  # Dutch, so #vats knows what Jortt charges her.
+  let!(:jane) { client.customers.create(is_private: true, customer_name: 'Jane Doe', address_country_code: 'NL')['id'] }
   let!(:john) { client.customers.create(is_private: true, customer_name: 'John Doe')['id'] }
 
   after do
@@ -24,6 +25,9 @@ describe Jortt::Client::Customers, :vcr do
   end
 
   describe '#index' do
+    let!(:search_target) { client.customers.create(is_private: true, customer_name: 'Search target')['id'] }
+    after { client.customers.delete(search_target) }
+
     context 'without params' do
       subject { client.customers.index.to_a }
 
@@ -37,8 +41,8 @@ describe Jortt::Client::Customers, :vcr do
       subject { client.customers.index(query: 'Search target').to_a }
 
       it 'returns the queried customers' do
-        expect(subject.count).to eq(1)
-        expect(subject.first['customer_name']).to eq('Search target')
+        expect(subject.map { |customer| customer['id'] }).to include(search_target)
+        expect(subject).to all(include('customer_name' => 'Search target'))
       end
     end
   end
@@ -63,7 +67,7 @@ describe Jortt::Client::Customers, :vcr do
 
       it 'sends customer parameters in HTTP request body' do
         subject
-        expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v3/customers").with(body: params)
+        expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v5/customers").with(body: params)
       end
     end
 
@@ -81,8 +85,8 @@ describe Jortt::Client::Customers, :vcr do
     subject { client.customers.update(uuid, params.merge(address_extra_information: 'Extra...')) }
     after { client.customers.delete(uuid) }
 
-    it 'updates the customer' do
-      expect(subject).to eq(true)
+    it 'replaces the customer and returns it' do
+      expect(subject).to include('id' => uuid, 'address_extra_information' => 'Extra...')
     end
   end
 
@@ -90,8 +94,9 @@ describe Jortt::Client::Customers, :vcr do
     let(:uuid) { client.customers.create(params).fetch('id') }
     subject { client.customers.delete(uuid) }
 
-    it 'deletes the customer' do
+    it 'archives the customer' do
       expect(subject).to eq(true)
+      expect(client.customers.show(uuid)).to include('archived' => true)
     end
   end
 
@@ -101,22 +106,18 @@ describe Jortt::Client::Customers, :vcr do
     it 'sends direct debit mandate to the customer or responds with an error when not possible' do
       subject
     rescue Jortt::Client::Error => e
-      expect(e.details.first['key']).to eq('DirectDebit::NotEnabled')
+      expect(e.details.first['key']).to eq('not_enabled')
     end
   end
 
   describe '#vats' do
     subject { client.customers.vats(jane) }
 
+    # The exempt and margin rates on top depend on the administration's settings.
     it 'returns the vats' do
-      expect(subject).to eq(
-        {
-          'id' => jane,
-          'vats' => [
-            {'value' => '0.21', 'category' => nil},
-            {'value' => '0.09', 'category' => nil},
-          ],
-        },
+      expect(subject.fetch('vats')).to include(
+        {'value' => '0.21', 'category' => nil},
+        {'value' => '0.09', 'category' => nil},
       )
     end
   end

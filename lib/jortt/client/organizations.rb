@@ -11,14 +11,14 @@ module Jortt # :nodoc:
     class Organizations < Base
       ##
       # Returns the Organization associated with the credentials
-      # using the GET /v3/organizations/me endpoint.
-      # https://developer.jortt.nl/#v3-get-the-organization-associated-with-the-api-credentials
+      # using the GET /v5/organizations/me endpoint.
+      # https://developer.jortt.nl/#getcurrentorganization
       #
       # @example
       #   client.organizations.me
       #
       def me
-        client.get(make_path('/v3/organizations/me'))
+        client.get(make_path('/v5/organizations/me'))
       end
     end
   end

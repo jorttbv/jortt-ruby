@@ -6,6 +6,53 @@ All notable changes to this gem are documented here. The format is based on
 
 ## [Unreleased]
 
+## [8.0.0] - Unreleased
+
+Every request now targets the `/v5` API, which replaces `/v3`: the scopes, sending invoices and
+several fields change. See [UPGRADING.md](UPGRADING.md) for a migration guide. 7.0.0 was never
+published to RubyGems, so this is the first release after 6.1.0 and carries 7.0.0 as well.
+
+### Added
+
+- `invoices.create_and_send`, backed by `POST /v5/invoices/send`.
+- `invoices.send_invoice`, which sends a draft invoice or mails a sent one again.
+- `invoices.credit_and_send`, backed by `POST /v5/invoices/{id}/credit/send`.
+- `customers.index(archived:)`, which lists the archived customers instead of the active ones.
+- `expenses.index(has_receipt:, query:)`, and `asset` as an `expense_type`.
+- `ledger_accounts.default_id`, the ledger account a line item without one is booked on.
+
+### Changed
+
+- **Breaking.** All requests go to `/v5`.
+- **Breaking.** `Jortt::Client::DEFAULT_SCOPE` is `invoicing:write bookkeeping:read`: Jortt
+  replaces the scopes per resource with scopes per module. Applications need to register the new
+  scopes, one level per module, and request exactly the levels they hold. Sending an invoice
+  needs `invoicing:admin`, writing expenses `bookkeeping:write`.
+- **Breaking.** Money objects key on `value` instead of `amount`: `{value: "12.34", currency: "EUR"}`.
+- **Breaking.** `invoices.create` creates a draft and refuses `send_method`; use
+  `invoices.create_and_send`. It returns the whole invoice instead of its `id`.
+- **Breaking.** `invoices.credit(id)` takes no payload and creates a draft credit invoice; use
+  `invoices.credit_and_send(id, send_method:)` to send it.
+- **Breaking.** `customers.update` replaces the customer and returns it, instead of changing the
+  fields sent and returning `true`.
+- **Breaking.** `customers.delete` archives the customer.
+- **Breaking.** `customers.vats` no longer returns the customer's `id`.
+- **Breaking.** `expenses.create` and `update` take `total_amount_incl_vat` instead of
+  `raw_total_amount`, and a cost is positive. `expenses.update` is a `PUT` that replaces the
+  expense, and returns it; `expenses.attach_receipt` returns the expense.
+- **Breaking.** A balance booking takes a `side`, `debit` or `credit`, and a total that is never
+  negative, instead of a total signed by that side.
+- **Breaking.** A discount is a fraction instead of a percentage, `0.1` for 10%: the
+  `percentage` of an invoice discount and the `default_discount_percentage` of a customer.
+- **Breaking.** `label_ids` replaces the `default_label_id` of a customer.
+- **Breaking.** An email send that leaves out `attachments` sends the files of the email
+  template, and mails you a copy when your organization copies the emails it sends.
+- **Breaking.** In an invoice the `total_amount_ex_vat` of a line is the total of the line
+  instead of the price of one unit, and `invoice_delivery_period` is named `delivery_period`.
+- **Breaking.** `expenses.index` renames `delivery_date_from:` and `delivery_date_till:` to
+  `delivery_period_from:` and `delivery_period_till:`.
+- Paginated methods follow the page numbers `/v5` links to.
+
 ### Security
 
 - The `oauth2` dependency moved from `~> 2.0.5` to `~> 2.1` for
@@ -107,7 +154,8 @@ See the [tags](https://github.com/jorttbv/jortt-ruby/tags) and commit history fo
 [1.0.0](https://github.com/jorttbv/jortt-ruby/tree/v1.0.0) (2014-04-18), and
 [0.0.1](https://github.com/jorttbv/jortt-ruby/tree/v0.0.1) (2014-03-28).
 
-[7.0.0]: https://github.com/jorttbv/jortt-ruby/compare/v6.1.0...master
+[8.0.0]: https://github.com/jorttbv/jortt-ruby/compare/793ade7...master
+[7.0.0]: https://github.com/jorttbv/jortt-ruby/compare/v6.1.0...793ade7
 [6.1.0]: https://github.com/jorttbv/jortt-ruby/compare/v6.0.0...v6.1.0
 [6.0.0]: https://github.com/jorttbv/jortt-ruby/compare/2abf7bf...v6.0.0
 [5.0.0]: https://github.com/jorttbv/jortt-ruby/compare/v4.2.0...2abf7bf

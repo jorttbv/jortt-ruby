@@ -17,6 +17,8 @@ ACCEPTANCE = {
 }.freeze
 
 DOWNLOAD_LOCATION = '"download_location":"https://files.jortt.nl/invoice.pdf"'
+UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/.freeze
+REDACTED = '[redacted]'
 
 ENV['JORTT_CLIENT_ID'] ||= 'client-id'
 ENV['JORTT_CLIENT_SECRET'] ||= 'client-secret'
@@ -25,11 +27,16 @@ VCR.configure do |c|
   c.cassette_library_dir = 'spec/fixtures/vcr_cassettes'
   c.hook_into :webmock
   c.configure_rspec_metadata!
-  c.default_cassette_options = {record: :once}
+  # CI only replays: a missing cassette fails there rather than sending the placeholder
+  # credentials to the production API, which answers invalid_client and then throttles.
+  c.default_cassette_options = {record: ENV['CI'] ? :none : :once}
 
   # Recorded against JORTT_SITE_URL, replayed against production, so rewrite the base URL in
   # both the request line and the absolute URLs the API returns in `_links`.
   c.before_record do |i|
+    # Throttled: jortt_client waits and asks again, so a replay never meets this answer.
+    next i.ignore! if i.response.status.code == 429
+
     {
       ENV['JORTT_SITE_URL'] => PRODUCTION[:site],
       ENV['JORTT_OAUTH_PROVIDER_URL'] => PRODUCTION[:oauth_provider],
@@ -42,6 +49,8 @@ VCR.configure do |c|
 
     i.request.headers.delete('Authorization')
     i.response.headers.delete('Set-Cookie')
+    # Names the recording environment's hosts, and no spec reads it.
+    i.response.headers.delete('Content-Security-Policy')
 
     # Served by file storage rather than the API, so the rewrite above does not reach it.
     i.response.body = i.response.body.gsub(/"download_location":"[^"]*"/, DOWNLOAD_LOCATION)
@@ -52,6 +61,31 @@ VCR.configure do |c|
       nil
     end
     i.response.body = body.merge('access_token' => 'access_token').to_json if body&.key?('access_token')
+
+    path = URI(i.request.uri).path
+    if path == '/v5/organizations/me' && body&.key?('data')
+      body['data'] = redacted_record(body['data'])
+      i.response.body = body.to_json
+    end
+
+    if path == '/v5/tradenames' && body&.dig('data', 'tradenames')
+      body['data']['tradenames'].map! { |tradename| redacted_record(tradename) }
+      i.response.body = body.to_json
+    end
+  end
+end
+
+# The cassettes are public: an organization and a trade name keep nothing but their id.
+def redacted_record(record)
+  redacted(record).merge('id' => record['id'])
+end
+
+def redacted(value)
+  case value
+  when Hash then value.transform_values { |nested| redacted(nested) }
+  when Array then value.map { |nested| redacted(nested) }
+  when String then REDACTED
+  else value
   end
 end
 
@@ -64,15 +98,46 @@ def jortt_oauth_provider_url
   ENV['JORTT_OAUTH_PROVIDER_URL'] || PRODUCTION[:oauth_provider]
 end
 
-def jortt_client(env = 'production')
+# JORTT_SCOPE replaces the default scope while recording. Jortt issues a token only for the
+# levels an application holds, so an application registered for invoicing:admin is refused
+# the default invoicing:write. Replays match requests on method and URL, not on the scope.
+def jortt_client(env = 'production', scope: nil)
   urls = env == 'production' ? PRODUCTION : ACCEPTANCE
   ENV['JORTT_SITE_URL'] ||= urls[:site]
   ENV['JORTT_OAUTH_PROVIDER_URL'] ||= urls[:oauth_provider]
 
-  Jortt.client(
-    ENV['JORTT_CLIENT_ID'],
-    ENV['JORTT_CLIENT_SECRET'],
-    site: jortt_site_url,
-    oauth_provider_url: jortt_oauth_provider_url,
-  )
+  with_token_retries do
+    Jortt.client(
+      ENV['JORTT_CLIENT_ID'],
+      ENV['JORTT_CLIENT_SECRET'],
+      {site: jortt_site_url, oauth_provider_url: jortt_oauth_provider_url, scope: scope || ENV['JORTT_SCOPE']}.compact,
+    )
+  end
+end
+
+# Every example requests a token, and the provider throttles a burst of them with a 429
+# "Retry later" that names no wait. While recording, wait longer each time and ask again.
+def with_token_retries
+  attempts = 0
+  begin
+    yield
+  rescue OAuth2::Error => e
+    attempts += 1
+    raise unless e.response&.status == 429 && VCR.current_cassette&.recording? && attempts <= 8
+
+    sleep 5 * attempts
+    retry
+  end
+end
+
+# Jortt sends an invoice in the background and only numbers it then; it cannot be downloaded
+# or credited before. Waits for the number while recording; a replay answers at once.
+def numbered_invoice(client, id)
+  30.times do
+    invoice = client.invoices.show(id)
+    return invoice if invoice['invoice_number']
+
+    sleep 2 if VCR.current_cassette&.recording?
+  end
+  fail "Jortt did not number invoice #{id}"
 end
