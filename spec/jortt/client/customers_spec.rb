@@ -63,7 +63,7 @@ describe Jortt::Client::Customers, :vcr do
 
       it 'sends customer parameters in HTTP request body' do
         subject
-        expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v3/customers").with(body: params)
+        expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v5/customers").with(body: params)
       end
     end
 
@@ -81,8 +81,8 @@ describe Jortt::Client::Customers, :vcr do
     subject { client.customers.update(uuid, params.merge(address_extra_information: 'Extra...')) }
     after { client.customers.delete(uuid) }
 
-    it 'updates the customer' do
-      expect(subject).to eq(true)
+    it 'replaces the customer and returns it' do
+      expect(subject).to include('id' => uuid, 'address_extra_information' => 'Extra...')
     end
   end
 
@@ -90,8 +90,9 @@ describe Jortt::Client::Customers, :vcr do
     let(:uuid) { client.customers.create(params).fetch('id') }
     subject { client.customers.delete(uuid) }
 
-    it 'deletes the customer' do
+    it 'archives the customer' do
       expect(subject).to eq(true)
+      expect(client.customers.show(uuid)).to include('archived' => true)
     end
   end
 
@@ -101,7 +102,7 @@ describe Jortt::Client::Customers, :vcr do
     it 'sends direct debit mandate to the customer or responds with an error when not possible' do
       subject
     rescue Jortt::Client::Error => e
-      expect(e.details.first['key']).to eq('DirectDebit::NotEnabled')
+      expect(e.details.first['key']).to eq('not_enabled')
     end
   end
 
@@ -111,7 +112,6 @@ describe Jortt::Client::Customers, :vcr do
     it 'returns the vats' do
       expect(subject).to eq(
         {
-          'id' => jane,
           'vats' => [
             {'value' => '0.21', 'category' => nil},
             {'value' => '0.09', 'category' => nil},

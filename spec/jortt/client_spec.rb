@@ -6,9 +6,7 @@ require 'securerandom'
 describe Jortt::Client, :vcr do
   context 'client credentials grant type' do
     # This spec does not read DEFAULT_SCOPE. An update to DEFAULT_SCOPE requires an update here as well.
-    let(:scope) do
-      'invoices:read invoices:write customers:read customers:write organizations:read expenses:read'
-    end
+    let(:scope) { 'invoicing:write bookkeeping:read' }
     let!(:client) { jortt_client }
 
     it 'requests access token' do
@@ -44,7 +42,7 @@ describe Jortt::Client, :vcr do
   end
 
   context 'authorization code grant type' do
-    let(:scope) { 'invoices:read organizations:read' }
+    let(:scope) { 'invoicing:read' }
     let(:refresh_token) { SecureRandom.hex(10) }
     let(:expires_at) { (Time.now + 7200).to_i }
     # Any string would prove the client stores what it is handed, but a fabricated token and a
@@ -79,7 +77,7 @@ describe Jortt::Client, :vcr do
       client.customers.show(customer_id)
 
       expect(WebMock).to have_requested(
-        :get, "#{jortt_site_url}/v3/customers/#{customer_id}"
+        :get, "#{jortt_site_url}/v5/customers/#{customer_id}"
       ).with(
         headers: {
           Authorization: "Bearer #{access_token}",

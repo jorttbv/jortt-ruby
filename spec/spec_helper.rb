@@ -64,7 +64,7 @@ def jortt_oauth_provider_url
   ENV['JORTT_OAUTH_PROVIDER_URL'] || PRODUCTION[:oauth_provider]
 end
 
-def jortt_client(env = 'production')
+def jortt_client(env = 'production', scope: nil)
   urls = env == 'production' ? PRODUCTION : ACCEPTANCE
   ENV['JORTT_SITE_URL'] ||= urls[:site]
   ENV['JORTT_OAUTH_PROVIDER_URL'] ||= urls[:oauth_provider]
@@ -72,7 +72,6 @@ def jortt_client(env = 'production')
   Jortt.client(
     ENV['JORTT_CLIENT_ID'],
     ENV['JORTT_CLIENT_SECRET'],
-    site: jortt_site_url,
-    oauth_provider_url: jortt_oauth_provider_url,
+    {site: jortt_site_url, oauth_provider_url: jortt_oauth_provider_url, scope: scope}.compact,
   )
 end

@@ -4,6 +4,23 @@ require 'spec_helper'
 
 describe Jortt::Client::Invoices, :vcr do
   let(:client) { jortt_client }
+  # Sending needs invoicing:admin, which the default scope leaves out.
+  let(:sending_client) { jortt_client(scope: 'invoicing:admin') }
+  let(:line_items) do
+    [
+      {
+        description: 'Your product',
+        quantity: '4',
+        amount: {
+          value: '499.00',
+          currency: 'EUR',
+        },
+        vat: {
+          value: '0.21',
+        },
+      },
+    ]
+  end
 
   describe '#index' do
     context 'pagination', vcr: false do
@@ -18,30 +35,30 @@ describe Jortt::Client::Invoices, :vcr do
             body: {access_token: 'abc'}.to_json,
           )
 
-        stub_request(:get, "#{jortt_site_url}/v3/invoices?page=1")
+        stub_request(:get, "#{jortt_site_url}/v5/invoices?page=1")
           .to_return(
             headers: {content_type: 'application/json'},
             body: {
               'data': [{id: 1}, {id: 2}],
-              _links: {next: "#{jortt_site_url}/v3/invoices?page=2"},
+              _links: {previous: 0, self: 1, next: 2},
             }.to_json,
           )
 
-        stub_request(:get, "#{jortt_site_url}/v3/invoices?page=2")
+        stub_request(:get, "#{jortt_site_url}/v5/invoices?page=2")
           .to_return(
             headers: {content_type: 'application/json'},
             body: {
               data: [{id: 3}, {id: 4}],
-              _links: {next: "#{jortt_site_url}/v3/invoices?page=3"},
+              _links: {previous: 1, self: 2, next: 3},
             }.to_json,
           )
 
-        stub_request(:get, "#{jortt_site_url}/v3/invoices?page=3")
+        stub_request(:get, "#{jortt_site_url}/v5/invoices?page=3")
           .to_return(
             headers: {content_type: 'application/json'},
             body: {
               data: [{id: 5}],
-              _links: {next: nil},
+              _links: {previous: 2, self: 3, next: 0},
             }.to_json,
           )
       end
@@ -76,45 +93,52 @@ describe Jortt::Client::Invoices, :vcr do
       subject { client.invoices.index(query: 'Search target') }
 
       it 'returns the queried invoices' do
-        expect(subject.first.dig('invoice_due_amount', 'amount')).to eq('2415.16')
+        expect(subject.first.dig('invoice_due_amount', 'value')).to eq('2415.16')
       end
     end
   end
 
   describe '#create' do
     let(:customer) { client.customers.create(is_private: true, customer_name: 'John Doe') }
-    let(:params) do
-      {
-        customer_id: customer.fetch('id'),
-        send_method: 'self',
-        line_items: [
-          {
-            description: 'Your product',
-            quantity: '4',
-            amount: {
-              amount: '499.00',
-              currency: 'EUR',
-            },
-            vat: {
-              value: '0.21',
-              category: nil,
-            },
-          },
-        ],
-      }
-    end
+    let(:params) { {customer_id: customer.fetch('id'), line_items: line_items} }
     after { client.customers.delete(customer.fetch('id')) }
 
     subject { client.invoices.create(params) }
 
-    it 'creates the invoice' do
-      uuid_length = 36
-      expect(subject['id'].length).to eq(uuid_length)
+    it 'creates a draft invoice' do
+      expect(subject.fetch('id').length).to eq(36)
+      expect(subject.fetch('invoice_status')).to eq('draft')
     end
 
     it 'sends invoice content in HTTP request body' do
       subject
-      expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v3/invoices").with(body: params)
+      expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v5/invoices").with(body: params)
+    end
+  end
+
+  describe '#create_and_send' do
+    let(:customer) { client.customers.create(is_private: true, customer_name: 'John Doe') }
+    let(:params) { {customer_id: customer.fetch('id'), send_method: 'self', line_items: line_items} }
+    after { client.customers.delete(customer.fetch('id')) }
+
+    subject { sending_client.invoices.create_and_send(params) }
+
+    it 'creates the invoice and sends it' do
+      expect(subject.fetch('id').length).to eq(36)
+      expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v5/invoices/send").with(body: params)
+    end
+  end
+
+  describe '#send_invoice' do
+    let(:customer) { client.customers.create(is_private: true, customer_name: 'John Doe') }
+    let(:draft) { client.invoices.create(customer_id: customer.fetch('id'), line_items: line_items) }
+    after { client.customers.delete(customer.fetch('id')) }
+
+    subject { sending_client.invoices.send_invoice(draft.fetch('id'), send_method: 'self') }
+
+    it 'sends the draft' do
+      expect(subject.fetch('id')).to eq(draft.fetch('id'))
+      expect(subject.fetch('invoice_status')).to eq('sent')
     end
   end
 
@@ -123,7 +147,7 @@ describe Jortt::Client::Invoices, :vcr do
     subject { client.invoices.show(uuid) }
 
     it 'returns the invoice' do
-      expect(subject.dig('invoice_due_amount', 'amount')).to eq('2415.16')
+      expect(subject.dig('invoice_due_amount', 'value')).to eq('2415.16')
     end
   end
 
@@ -141,11 +165,22 @@ describe Jortt::Client::Invoices, :vcr do
 
   describe '#credit' do
     let(:uuid) { client.invoices.index(query: 'Search target').first.fetch('id') }
-    subject { client.invoices.credit(uuid, {send_method: 'self'}) }
+    subject { client.invoices.credit(uuid) }
 
-    it 'credits the invoice' do
-      uuid_length = 36
-      expect(subject['id'].length).to eq(uuid_length)
+    it 'creates a draft credit invoice' do
+      expect(subject.fetch('credited_invoice_id')).to eq(uuid)
+      expect(subject.fetch('invoice_status')).to eq('draft')
+    end
+  end
+
+  describe '#credit_and_send' do
+    let(:uuid) { client.invoices.index(query: 'Search target').first.fetch('id') }
+    subject { sending_client.invoices.credit_and_send(uuid, send_method: 'self') }
+
+    it 'credits the invoice and sends the credit invoice' do
+      expect(subject.fetch('credited_invoice_id')).to eq(uuid)
+      expect(WebMock).to have_requested(:post, "#{jortt_site_url}/v5/invoices/#{uuid}/credit/send")
+        .with(body: {send_method: 'self'})
     end
   end
 end

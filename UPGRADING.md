@@ -1,5 +1,136 @@
 # Upgrading
 
+7.0 was never published to RubyGems. Coming from 6.x, read both sections below: first
+[6.x to 7.0](#6x-to-70), then [7.x to 8.0](#7x-to-80). Where they disagree, 8.0 wins: money
+objects, for one, are back to `value`.
+
+## 7.x to 8.0
+
+Every request now goes to the `/v5` API, which replaces `/v3`. See
+[Changes from v3](https://developer.jortt.nl/#changes-from-v3) in the API documentation for
+everything that changed in the API itself; below is what changes for a client of this gem.
+
+As with 7.0, sending an old field name fails loudly: `/v5` refuses a request body with a field
+it does not declare, and the gem raises `Jortt::Client::JorttError` with the key
+`params.invalid`. Reading an old key fails silently and gives `nil`.
+
+### At a glance
+
+| | 7.x | 8.0 |
+| --- | --- | --- |
+| Scopes | `invoices:*`, `customers:*`, `expenses:*`, `organizations:read` | `invoicing:*`, `bookkeeping:*` |
+| Money object | `{amount: "12.34", currency: "EUR"}` | `{value: "12.34", currency: "EUR"}` |
+| Create and send an invoice | `invoices.create(send_method: ...)` | `invoices.create_and_send(send_method: ...)` |
+| Send a draft invoice | — | `invoices.send_invoice(id, send_method: ...)` |
+| Credit and send | `invoices.credit(id, send_method: ...)` | `invoices.credit_and_send(id, send_method: ...)` |
+| Credit as a draft | — | `invoices.credit(id)` |
+| `customers.update` | changes the fields sent, returns `true` | replaces the customer, returns it |
+| `customers.delete` | deletes | archives |
+| `customers.vats` | `{"id" => ..., "vats" => [...]}` | `{"vats" => [...]}` |
+| Expense total | `raw_total_amount` | `total_amount_incl_vat`, a cost positive |
+| Expense delivery filters | `delivery_date_from:`, `delivery_date_till:` | `delivery_period_from:`, `delivery_period_till:` |
+| `expenses.update`, `attach_receipt` | return `true` | return the expense |
+
+### 1. Scopes are per module
+
+The scopes per resource are replaced by one scope per module and level, `module:level`, and a
+level includes the ones below it. `Jortt::Client::DEFAULT_SCOPE` is now
+`invoicing:write bookkeeping:read`, the counterpart of the 7.x default. Register the new scopes
+for your application with Jortt before upgrading: Jortt refuses a token request for a scope the
+application is not registered for.
+
+| Needs | 7.x | 8.0 |
+| --- | --- | --- |
+| Customers and invoices, read | `customers:read`, `invoices:read` | `invoicing:read` |
+| Customers and invoices, write | `customers:write`, `invoices:write` | `invoicing:write` |
+| Sending an invoice | `invoices:write` | `invoicing:admin` |
+| Tradenames | `organizations:read` | `invoicing:write` or `account:write` |
+| The organization | `organizations:read` | any read scope |
+| Expenses, read | `expenses:read` | `bookkeeping:read` |
+| Expenses, write | `expenses:write` | `bookkeeping:write` |
+
+A request the token has no scope for raises `JorttError` with the key `scopes.insufficient`,
+now with code `403` instead of `401`.
+
+### 2. Money objects use `value` again
+
+Every amount, in both requests and responses, keys on `value`, as in 6.x. The value is a string
+of at most two decimals; a JSON number, or a third decimal, is refused.
+
+```ruby
+# 7.x
+invoice.dig('invoice_due_amount', 'amount')
+{amount: {amount: '499.00', currency: 'EUR'}, vat: {value: '0.21', category: nil}}
+
+# 8.0
+invoice.dig('invoice_due_amount', 'value')
+{amount: {value: '499.00', currency: 'EUR'}, vat: {value: '0.21'}}
+```
+
+### 3. Creating an invoice no longer sends it
+
+`invoices.create` creates a draft, and refuses a `send_method`. Create and send in one call with
+`invoices.create_and_send`, which takes the same payload; it needs a `customer_id` and at least
+one line item. Send a draft created earlier with `invoices.send_invoice`:
+
+```ruby
+# 7.x
+jortt.invoices.create(customer_id: id, send_method: 'email', line_items: [...])
+
+# 8.0
+jortt.invoices.create_and_send(customer_id: id, send_method: 'email', line_items: [...])
+```
+
+Both return the whole invoice instead of its `id` only. The invoice `create_and_send` returns is
+still a `draft` without an `invoice_number`: Jortt sends it in the background and numbers it
+then. Read it with `invoices.show` until its `invoice_status` is `sent`.
+
+Crediting works the same way. `invoices.credit(id)` takes no payload and creates a draft credit
+invoice; `invoices.credit_and_send(id, send_method: 'email')` credits and sends.
+
+Sending needs `invoicing:admin`.
+
+### 4. `customers.update` replaces the customer, and `customers.delete` archives it
+
+`customers.update` sends the customer's new state: a field the payload leaves out is cleared, or
+reset to what `customers.create` gives it (`payment_term` the organization's term,
+`invoice_language` `nl`, `address_country_code` `NL`, no labels). To change one field, send
+back what `customers.show` returns with that field changed, leaving out `id`, `archived` and the
+other fields `update` does not take. It returns the customer instead of `true`.
+
+`customers.delete` archives the customer, and still returns `true`. `customers.index` leaves
+archived customers out; `customers.index(archived: true)` lists them instead.
+
+`customers.vats` no longer returns the customer's `id` next to the `vats`.
+
+### 5. Expenses
+
+- `raw_total_amount` is renamed `total_amount_incl_vat`, and a cost is positive: `121.00`
+  instead of `-121.00`. A credit note is negative.
+- `expenses.update` replaces the expense, as `customers.update` replaces a customer: leaving out
+  `label_ids` removes the labels. It no longer touches the receipt.
+- `expenses.update` and `expenses.attach_receipt` return the expense instead of `true`.
+- `expenses.attach_receipt` takes the `receipt_id` of a receipt in the inbox, uploaded through
+  `POST /v5/inbox/receipts`.
+- `expenses.index` renames `delivery_date_from:` and `delivery_date_till:` to
+  `delivery_period_from:` and `delivery_period_till:`; the old keywords raise `ArgumentError`. It
+  takes `query:` again, and the new `has_receipt:`. `expense_type` takes `asset` too.
+
+### 6. Errors
+
+A detail about a parameter has one of the constant keys `is_missing`, `is_invalid`,
+`is_unknown` or `is_null`, and one about a rule the domain enforces has that rule in snake_case:
+`not_enabled` instead of `DirectDebit::NotEnabled`. Switch on `key` and the detail keys, not on
+`message`.
+
+### 7. Smaller changes
+
+- `ledger_accounts.index` returns the same list; the new `ledger_accounts.default_id` returns the
+  account a line item without one is booked on.
+- `tradenames.index` returns the same list. Its `company_name_line_2` is the second line of the
+  company name, no longer a repeat of `company_name`.
+- Paginated methods work as before; the page links they follow changed underneath.
+
 ## 6.x to 7.0
 
 Every request now goes to the `/v3` API. Jortt is discontinuing the unversioned and `/v1`

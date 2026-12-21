@@ -6,8 +6,8 @@ module Jortt # :nodoc:
       def self.from_response(response)
         if (400...500).include? response.status
           error = response.parsed['error'] if response.parsed.is_a?(Hash)
-          # A few endpoints put a bare message string under `error` rather than the
-          # usual object, e.g. POST /v3/expenses/id/{id}/receipt on a duplicate receipt.
+          # Anything in front of the API, such as the OAuth provider, can put a bare message
+          # string under `error` rather than the usual object.
           error = {'code' => response.status, 'message' => error} unless error.is_a?(Hash)
 
           JorttError.new(error['code'], error['key'], error['message'], error['details'])
