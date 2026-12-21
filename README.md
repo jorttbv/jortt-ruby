@@ -57,31 +57,40 @@ refresh token.
 
 ### Scopes
 
-A scope is a module and a level, `module:level`, and a level includes the ones below it:
-`invoicing:write` also reads. See [Scopes](https://developer.jortt.nl/#scopes) for the list.
+A scope is a module and a level, `module:level`. See
+[Scopes](https://developer.jortt.nl/#scopes) for the list. At the API a level includes the ones
+below it: a token with `invoicing:write` also reads. A token request is stricter: Jortt issues
+only the levels your application holds, and an application you register under Settings > API
+holds one level per module. So request the levels you registered, not the ones an endpoint asks
+for.
+
 Without a `scope:` option the client requests `Jortt::Client::DEFAULT_SCOPE`:
 
 ```
 invoicing:write bookkeeping:read
 ```
 
-That reads and writes customers and invoices, lists tradenames, and reads expenses and the
-organization. Two things need more:
+That fits an application registered with Invoicing: write and Bookkeeping: read. It reads and
+writes customers and invoices, lists tradenames, and reads expenses and the organization. Two
+things need a higher level, and then a `scope:` of your own:
 
 - Sending an invoice (`invoices.create_and_send`, `send_invoice` and `credit_and_send`) needs
   `invoicing:admin`.
 - Writing expenses needs `bookkeeping:write`.
 
-Register the scope with Jortt first — Jortt rejects a token request for a scope your
-application is not registered for — and then request it:
+Register the level with Jortt first, then request exactly that level. An application that sends
+invoices is registered with Invoicing: admin, and Jortt refuses it `invoicing:write`:
 
 ```ruby
 jortt = Jortt.client(
   '<your-client-id>',
   '<your-client-secret>',
-  scope: "#{Jortt::Client::DEFAULT_SCOPE} invoicing:admin"
+  scope: 'invoicing:admin bookkeeping:read'
 )
 ```
+
+One that writes expenses requests `invoicing:write bookkeeping:write`. A token request Jortt
+refuses raises `OAuth2::Error` with `invalid_scope` from `Jortt.client`.
 
 ## Available operations
 

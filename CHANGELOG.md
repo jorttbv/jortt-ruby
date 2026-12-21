@@ -26,7 +26,8 @@ published to RubyGems, so this is the first release after 6.1.0 and carries 7.0.
 - **Breaking.** All requests go to `/v5`.
 - **Breaking.** `Jortt::Client::DEFAULT_SCOPE` is `invoicing:write bookkeeping:read`: Jortt
   replaces the scopes per resource with scopes per module. Applications need to register the new
-  scopes. Sending an invoice needs `invoicing:admin`, writing expenses `bookkeeping:write`.
+  scopes, one level per module, and request exactly the levels they hold. Sending an invoice
+  needs `invoicing:admin`, writing expenses `bookkeeping:write`.
 - **Breaking.** Money objects key on `value` instead of `amount`: `{value: "12.34", currency: "EUR"}`.
 - **Breaking.** `invoices.create` creates a draft and refuses `send_method`; use
   `invoices.create_and_send`. It returns the whole invoice instead of its `id`.

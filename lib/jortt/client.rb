@@ -20,8 +20,8 @@ module Jortt
     OAUTH_PROVIDER_URL = 'https://app.jortt.nl/oauth-provider/oauth'
     # Jortt rejects a token request asking for scopes the application was not registered
     # with, so adding a scope here breaks integrations that have not registered it.
-    # A scope is a module and a level, and a level includes the ones below it:
-    # invoicing:write also reads invoices and customers.
+    # A scope is a module and a level. The API lets a level do what the ones below it do,
+    # but a token is only issued for the level the application holds.
     DEFAULT_SCOPE = %w[
       invoicing:write
       bookkeeping:read

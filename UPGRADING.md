@@ -33,11 +33,22 @@ it does not declare, and the gem raises `Jortt::Client::JorttError` with the key
 
 ### 1. Scopes are per module
 
-The scopes per resource are replaced by one scope per module and level, `module:level`, and a
-level includes the ones below it. `Jortt::Client::DEFAULT_SCOPE` is now
-`invoicing:write bookkeeping:read`, the counterpart of the 7.x default. Register the new scopes
-for your application with Jortt before upgrading: Jortt refuses a token request for a scope the
-application is not registered for.
+The scopes per resource are replaced by one scope per module and level, `module:level`.
+`Jortt::Client::DEFAULT_SCOPE` is now `invoicing:write bookkeeping:read`. Register the new
+levels for your application with Jortt before upgrading, under Settings > API: one level per
+module.
+
+At the API a level includes the ones below it, but Jortt issues a token only for the levels the
+application holds. So the default fits an application registered with Invoicing: write and
+Bookkeeping: read, and no other. An application that sends invoices is registered with
+Invoicing: admin and passes its own scope, where 7.x sent with the default:
+
+```ruby
+Jortt.client(id, secret, scope: 'invoicing:admin bookkeeping:read')
+```
+
+A token request for a level the application does not hold raises `OAuth2::Error` with
+`invalid_scope` from `Jortt.client`.
 
 | Needs | 7.x | 8.0 |
 | --- | --- | --- |

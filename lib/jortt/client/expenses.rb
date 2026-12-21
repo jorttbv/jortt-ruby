@@ -8,10 +8,11 @@ module Jortt # :nodoc:
     # Exposes the operations available for a collection of expenses.
     #
     # {#create}, {#update} and {#attach_receipt} need the +bookkeeping:write+ scope.
-    # {Jortt::Client::DEFAULT_SCOPE} does not include this scope. First register the scope
-    # with Jortt. Then request the scope:
+    # {Jortt::Client::DEFAULT_SCOPE} does not include this scope. First register the
+    # application with Bookkeeping: write. Then request that level in place of
+    # +bookkeeping:read+: Jortt only issues the level the application holds.
     #
-    #   Jortt.client(id, secret, scope: "#{Jortt::Client::DEFAULT_SCOPE} bookkeeping:write")
+    #   Jortt.client(id, secret, scope: 'invoicing:write bookkeeping:write')
     #
     # @see { Jortt::Client.expenses }
     # @see https://developer.jortt.nl/#tag-expenses
