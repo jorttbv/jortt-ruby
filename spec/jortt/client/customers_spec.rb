@@ -15,7 +15,8 @@ describe Jortt::Client::Customers, :vcr do
     }
   end
 
-  let!(:jane) { client.customers.create(is_private: true, customer_name: 'Jane Doe')['id'] }
+  # Dutch, so #vats knows what Jortt charges her.
+  let!(:jane) { client.customers.create(is_private: true, customer_name: 'Jane Doe', address_country_code: 'NL')['id'] }
   let!(:john) { client.customers.create(is_private: true, customer_name: 'John Doe')['id'] }
 
   after do
@@ -24,6 +25,9 @@ describe Jortt::Client::Customers, :vcr do
   end
 
   describe '#index' do
+    let!(:search_target) { client.customers.create(is_private: true, customer_name: 'Search target')['id'] }
+    after { client.customers.delete(search_target) }
+
     context 'without params' do
       subject { client.customers.index.to_a }
 
@@ -37,8 +41,8 @@ describe Jortt::Client::Customers, :vcr do
       subject { client.customers.index(query: 'Search target').to_a }
 
       it 'returns the queried customers' do
-        expect(subject.count).to eq(1)
-        expect(subject.first['customer_name']).to eq('Search target')
+        expect(subject.map { |customer| customer['id'] }).to include(search_target)
+        expect(subject).to all(include('customer_name' => 'Search target'))
       end
     end
   end
@@ -109,14 +113,11 @@ describe Jortt::Client::Customers, :vcr do
   describe '#vats' do
     subject { client.customers.vats(jane) }
 
+    # The exempt and margin rates on top depend on the administration's settings.
     it 'returns the vats' do
-      expect(subject).to eq(
-        {
-          'vats' => [
-            {'value' => '0.21', 'category' => nil},
-            {'value' => '0.09', 'category' => nil},
-          ],
-        },
+      expect(subject.fetch('vats')).to include(
+        {'value' => '0.21', 'category' => nil},
+        {'value' => '0.09', 'category' => nil},
       )
     end
   end

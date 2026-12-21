@@ -6,6 +6,7 @@ describe Jortt::Client::Invoices, :vcr do
   let(:client) { jortt_client }
   # Sending needs invoicing:admin, which the default scope leaves out.
   let(:sending_client) { jortt_client(scope: 'invoicing:admin') }
+  # 4 x 499.00 at 21% VAT: 2415.16 due.
   let(:line_items) do
     [
       {
@@ -20,6 +21,19 @@ describe Jortt::Client::Invoices, :vcr do
         },
       },
     ]
+  end
+
+  # A customer and a sent invoice of the spec's own, so it needs nothing in the administration.
+  # The customer is archived afterwards; Jortt keeps a sent invoice.
+  shared_context 'with a sent invoice' do
+    let(:customer_id) { client.customers.create(is_private: true, customer_name: 'Vault Dweller').fetch('id') }
+    let(:sent_invoice) do
+      id = sending_client.invoices.create_and_send(
+        customer_id: customer_id, send_method: 'self', line_items: line_items,
+      ).fetch('id')
+      numbered_invoice(client, id)
+    end
+    after { client.customers.delete(customer_id) }
   end
 
   describe '#index' do
@@ -81,27 +95,31 @@ describe Jortt::Client::Invoices, :vcr do
     end
 
     context 'invoice_status' do
-      subject { client.invoices.index(invoice_status: 'sent').to_a }
+      include_context 'with a sent invoice'
+      before { sent_invoice }
+      subject { client.invoices.index(invoice_status: 'sent') }
 
       it 'returns those invoices' do
-        expect(subject.count).to be > 0
-        expect(subject.first.fetch('invoice_status')).to eq('sent')
+        expect(subject.first(10)).to all(include('invoice_status' => 'sent'))
       end
     end
 
     context 'query' do
-      subject { client.invoices.index(query: 'Search target') }
+      include_context 'with a sent invoice'
+      before { sent_invoice }
+      subject { client.invoices.index(query: 'Vault Dweller') }
 
       it 'returns the queried invoices' do
-        expect(subject.first.dig('invoice_due_amount', 'value')).to eq('2415.16')
+        invoice = subject.find { |found| found.fetch('id') == sent_invoice.fetch('id') }
+        expect(invoice.dig('invoice_due_amount', 'value')).to eq('2415.16')
       end
     end
   end
 
   describe '#create' do
-    let(:customer) { client.customers.create(is_private: true, customer_name: 'John Doe') }
-    let(:params) { {customer_id: customer.fetch('id'), line_items: line_items} }
-    after { client.customers.delete(customer.fetch('id')) }
+    let(:customer_id) { client.customers.create(is_private: true, customer_name: 'John Doe').fetch('id') }
+    let(:params) { {customer_id: customer_id, line_items: line_items} }
+    after { client.customers.delete(customer_id) }
 
     subject { client.invoices.create(params) }
 
@@ -117,9 +135,9 @@ describe Jortt::Client::Invoices, :vcr do
   end
 
   describe '#create_and_send' do
-    let(:customer) { client.customers.create(is_private: true, customer_name: 'John Doe') }
-    let(:params) { {customer_id: customer.fetch('id'), send_method: 'self', line_items: line_items} }
-    after { client.customers.delete(customer.fetch('id')) }
+    let(:customer_id) { client.customers.create(is_private: true, customer_name: 'John Doe').fetch('id') }
+    let(:params) { {customer_id: customer_id, send_method: 'self', line_items: line_items} }
+    after { client.customers.delete(customer_id) }
 
     subject { sending_client.invoices.create_and_send(params) }
 
@@ -130,9 +148,9 @@ describe Jortt::Client::Invoices, :vcr do
   end
 
   describe '#send_invoice' do
-    let(:customer) { client.customers.create(is_private: true, customer_name: 'John Doe') }
-    let(:draft) { client.invoices.create(customer_id: customer.fetch('id'), line_items: line_items) }
-    after { client.customers.delete(customer.fetch('id')) }
+    let(:customer_id) { client.customers.create(is_private: true, customer_name: 'John Doe').fetch('id') }
+    let(:draft) { client.invoices.create(customer_id: customer_id, line_items: line_items) }
+    after { client.customers.delete(customer_id) }
 
     subject { sending_client.invoices.send_invoice(draft.fetch('id'), send_method: 'self') }
 
@@ -143,17 +161,18 @@ describe Jortt::Client::Invoices, :vcr do
   end
 
   describe '#show' do
-    let(:uuid) { client.invoices.index(query: 'Search target').first.fetch('id') }
-    subject { client.invoices.show(uuid) }
+    include_context 'with a sent invoice'
+    subject { client.invoices.show(sent_invoice.fetch('id')) }
 
     it 'returns the invoice' do
+      expect(subject).to include('customer_id' => customer_id, 'invoice_status' => 'sent')
       expect(subject.dig('invoice_due_amount', 'value')).to eq('2415.16')
     end
   end
 
   describe '#download' do
-    let(:uuid) { client.invoices.index(query: 'Download test').first.fetch('id') }
-    subject { client.invoices.download(uuid) }
+    include_context 'with a sent invoice'
+    subject { client.invoices.download(sent_invoice.fetch('id')) }
 
     # The storage host belongs to Jortt's infrastructure, not to this client, and differs per
     # environment the cassettes are recorded against. Assert the shape instead.
@@ -164,7 +183,8 @@ describe Jortt::Client::Invoices, :vcr do
   end
 
   describe '#credit' do
-    let(:uuid) { client.invoices.index(query: 'Search target').first.fetch('id') }
+    include_context 'with a sent invoice'
+    let(:uuid) { sent_invoice.fetch('id') }
     subject { client.invoices.credit(uuid) }
 
     it 'creates a draft credit invoice' do
@@ -174,7 +194,8 @@ describe Jortt::Client::Invoices, :vcr do
   end
 
   describe '#credit_and_send' do
-    let(:uuid) { client.invoices.index(query: 'Search target').first.fetch('id') }
+    include_context 'with a sent invoice'
+    let(:uuid) { sent_invoice.fetch('id') }
     subject { sending_client.invoices.credit_and_send(uuid, send_method: 'self') }
 
     it 'credits the invoice and sends the credit invoice' do

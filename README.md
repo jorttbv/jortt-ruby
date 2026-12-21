@@ -347,13 +347,22 @@ delete its cassette under `spec/fixtures/vcr_cassettes` and run the spec with th
 of an application registered for `invoicing:admin` and `bookkeeping:read`:
 
 ```
-JORTT_CLIENT_ID=... JORTT_CLIENT_SECRET=... \
+JORTT_CLIENT_ID=... JORTT_CLIENT_SECRET=... JORTT_SCOPE='invoicing:admin bookkeeping:read' \
 JORTT_SITE_URL=https://api.acc.jortt.nl JORTT_OAUTH_PROVIDER_URL=https://app.acc.jortt.nl/oauth-provider/oauth \
 bundle exec rspec
 ```
 
-The cassettes are rewritten to the production URLs, and the access token is scrubbed. CI only
-replays cassettes, so commit them: a spec without one fails there.
+`JORTT_SCOPE` replaces the default scope for the recording: Jortt refuses `invoicing:write` to
+an application registered for `invoicing:admin`.
+
+Record against an administration of its own, with one trade name and nothing else: the specs
+create and archive their own customers and send their own invoices (`send_method: 'self'`, so no
+email goes out). The cassettes are public, so do not record against an administration with real
+customers.
+
+The cassettes are rewritten to the production URLs. The access token is scrubbed, and so are the
+owner, address, bank account and contact details of the administration. CI only replays
+cassettes, so commit them: a spec without one fails there.
 
 ### Building the gem
 

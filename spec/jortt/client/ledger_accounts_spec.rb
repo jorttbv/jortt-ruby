@@ -8,13 +8,16 @@ describe Jortt::Client::LedgerAccounts, :vcr do
   describe '#index' do
     subject { client.ledger_accounts.index }
 
+    # Every administration has its own ledger account ids, so assert the shape.
     it 'returns the ledger accounts' do
-      expect(subject.count).to be > 0
-      expect(subject.first).to eq(
-        'ledger_account_id' => 'e52678ce-3d4e-4602-afb9-e825c245f716',
-        'name' => 'Omzet',
-        'parent_ledger_account_id' => '802de112-06b1-454b-b865-504027f44144',
-        'selectable' => false,
+      expect(subject).not_to be_empty
+      expect(subject).to all(
+        include(
+          'ledger_account_id' => a_string_matching(UUID),
+          'name' => a_kind_of(String),
+          'parent_ledger_account_id' => a_string_matching(UUID).or(be_nil),
+          'selectable' => be(true).or(be(false)),
+        ),
       )
     end
   end
