@@ -366,9 +366,9 @@ create and archive their own customers and send their own invoices (`send_method
 email goes out). The cassettes are public, so do not record against an administration with real
 customers.
 
-The cassettes are rewritten to the production URLs. The access token is scrubbed, and so are the
-owner, address, bank account and contact details of the administration. CI only replays
-cassettes, so commit them: a spec without one fails there.
+The cassettes are rewritten to the production URLs. The access token is scrubbed, and of the
+organization and its trade names only the `id` is recorded: every other text is replaced. CI
+only replays cassettes, so commit them: a spec without one fails there.
 
 ### Building the gem
 

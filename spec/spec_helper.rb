@@ -18,25 +18,6 @@ ACCEPTANCE = {
 
 DOWNLOAD_LOCATION = '"download_location":"https://files.jortt.nl/invoice.pdf"'
 UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/.freeze
-
-# The cassettes are public: GET /v5/organizations/me is recorded without who owns the
-# administration and how to reach or pay them.
-ORGANIZATION_DETAILS = %w[
-  company_name_line_2
-  address_street
-  address_postal_code
-  address_city
-  tax_registration_number
-  chamber_of_commerce_number
-  vat_tax_number
-  bank_account_iban
-  bank_account_bban
-  bank_account_bic
-  bank_account_holder_name
-  website
-  phonenumber
-  invoice_from_email
-].freeze
 REDACTED = '[redacted]'
 
 ENV['JORTT_CLIENT_ID'] ||= 'client-id'
@@ -81,22 +62,30 @@ VCR.configure do |c|
     end
     i.response.body = body.merge('access_token' => 'access_token').to_json if body&.key?('access_token')
 
-    if URI(i.request.uri).path == '/v5/organizations/me' && body&.key?('data')
-      organization = body['data']
-      ORGANIZATION_DETAILS.each { |field| organization[field] &&= REDACTED }
-      Array(organization['owners']).each { |owner| owner['full_name'] = REDACTED }
+    path = URI(i.request.uri).path
+    if path == '/v5/organizations/me' && body&.key?('data')
+      body['data'] = redacted_record(body['data'])
       i.response.body = body.to_json
     end
 
-    # A trade name carries its own address, email and bank account: keep only what specs read.
-    if URI(i.request.uri).path == '/v5/tradenames' && body&.dig('data', 'tradenames')
-      body['data']['tradenames'].each do |tradename|
-        tradename.each_key do |field|
-          tradename[field] = REDACTED if tradename[field].is_a?(String) && !%w[id company_name].include?(field)
-        end
-      end
+    if path == '/v5/tradenames' && body&.dig('data', 'tradenames')
+      body['data']['tradenames'].map! { |tradename| redacted_record(tradename) }
       i.response.body = body.to_json
     end
+  end
+end
+
+# The cassettes are public: an organization and a trade name keep nothing but their id.
+def redacted_record(record)
+  redacted(record).merge('id' => record['id'])
+end
+
+def redacted(value)
+  case value
+  when Hash then value.transform_values { |nested| redacted(nested) }
+  when Array then value.map { |nested| redacted(nested) }
+  when String then REDACTED
+  else value
   end
 end
 
