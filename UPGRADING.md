@@ -28,6 +28,8 @@ it does not declare, and the gem raises `Jortt::Client::JorttError` with the key
 | `customers.delete` | deletes | archives |
 | `customers.vats` | `{"id" => ..., "vats" => [...]}` | `{"vats" => [...]}` |
 | Expense total | `raw_total_amount` | `total_amount_incl_vat`, a cost positive |
+| Balance booking | total signed by the side | total never negative, with `side` |
+| Discount of 10% | `10` | `0.1` |
 | Expense delivery filters | `delivery_date_from:`, `delivery_date_till:` | `delivery_period_from:`, `delivery_period_till:` |
 | `expenses.update`, `attach_receipt` | return `true` | return the expense |
 
@@ -81,8 +83,8 @@ invoice.dig('invoice_due_amount', 'value')
 ### 3. Creating an invoice no longer sends it
 
 `invoices.create` creates a draft, and refuses a `send_method`. Create and send in one call with
-`invoices.create_and_send`, which takes the same payload; it needs a `customer_id` and at least
-one line item. Send a draft created earlier with `invoices.send_invoice`:
+`invoices.create_and_send`, which needs a `customer_id` and at least one line item. Send a draft
+created earlier with `invoices.send_invoice`:
 
 ```ruby
 # 7.x
@@ -101,6 +103,19 @@ invoice; `invoices.credit_and_send(id, send_method: 'email')` credits and sends.
 
 Sending needs `invoicing:admin`.
 
+The payload of 7.x does not mean the same everywhere, and neither does the response:
+
+- A discount `percentage` is a fraction, in the request and the response: `0.1` for 10%, where
+  7.x took `10`. A value above 1 is refused, and `0.5` is now 50% instead of 0.5%.
+- `attachments`, each with an `id` and a `name`, replaces `attachment_ids` and
+  `attachment_mime_types`. An email send that leaves `attachments` out sends the files of your
+  email template, where 7.x sent none; `attachments: []` sends none.
+- An email send mails you a copy when your organization copies the emails it sends, where 7.x
+  sent none. `invoices.send_invoice` takes `send_copy_to_me` to choose.
+- In the response, the `total_amount_ex_vat` of a line is the total of the line, no longer the
+  price of one unit, and `invoice_delivery_period` and `invoice_delivery_period_end` are named
+  `delivery_period` and `delivery_period_end`.
+
 ### 4. `customers.update` replaces the customer, and `customers.delete` archives it
 
 `customers.update` sends the customer's new state: a field the payload leaves out is cleared, or
@@ -108,6 +123,13 @@ reset to what `customers.create` gives it (`payment_term` the organization's ter
 `invoice_language` `nl`, `address_country_code` `NL`, no labels). To change one field, send
 back what `customers.show` returns with that field changed, leaving out `id`, `archived` and the
 other fields `update` does not take. It returns the customer instead of `true`.
+
+Three fields of a customer changed, in `create` and `update` and in what they return:
+
+- `default_discount_percentage` is a fraction: `0.1` for 10%, where 7.x took `10`.
+- `label_ids`, a list, replaces `default_label_id`.
+- `payment_method_invoice` takes `pay_later`, `direct_debit` or `already_paid`; `after_pay` is
+  refused.
 
 `customers.delete` archives the customer, and still returns `true`. `customers.index` leaves
 archived customers out; `customers.index(archived: true)` lists them instead.
@@ -118,6 +140,10 @@ archived customers out; `customers.index(archived: true)` lists them instead.
 
 - `raw_total_amount` is renamed `total_amount_incl_vat`, and a cost is positive: `121.00`
   instead of `-121.00`. A credit note is negative.
+- A balance booking takes a total that is never negative and the new `side` of its ledger
+  account, `debit` or `credit`, instead of a total signed by that side: `500.00` with
+  `side: 'debit'` instead of `-500.00`. `side` is required for a balance booking and refused for
+  another type, and the response has it too.
 - `expenses.update` replaces the expense, as `customers.update` replaces a customer: leaving out
   `label_ids` removes the labels. It no longer touches the receipt.
 - `expenses.update` and `expenses.attach_receipt` return the expense instead of `true`.

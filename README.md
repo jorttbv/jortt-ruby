@@ -274,7 +274,9 @@ jortt.expenses.show('9afcd96e-caf8-40a1-96c9-1af16d0bc804')
 
 Creating an expense requires `expense_type`, `description`, `ledger_account_id` and
 `total_amount_incl_vat`; which other fields it needs depends on the type, as listed in the
-[API documentation](https://developer.jortt.nl/#createexpensev5). A cost is positive:
+[API documentation](https://developer.jortt.nl/#createexpensev5). A balance booking is never
+negative, and takes the `side` of its ledger account, `debit` or `credit`. A cost is positive,
+and its `vat_line_items` carry the `vat_amount` only, since a `vat` percentage is for income:
 
 ```ruby
 jortt.expenses.create(
@@ -285,12 +287,7 @@ jortt.expenses.create(
   delivery_period: '2026-01-01',
   vat_type: 'btw_type_leverancier_uit_nl',
   total_amount_incl_vat: {value: '121.00', currency: 'EUR'},
-  vat_line_items: [
-    {
-      vat: {value: '0.21'},
-      vat_amount: {value: '21.00', currency: 'EUR'}
-    }
-  ]
+  vat_line_items: [{vat_amount: {value: '21.00', currency: 'EUR'}}]
 )
 ```
 

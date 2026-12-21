@@ -71,8 +71,10 @@ module Jortt # :nodoc:
       #
       # +expense_type+, +description+, +ledger_account_id+ and +total_amount_incl_vat+ are
       # required. +expense_type+ is one of +cost+, +income+, +balance+ or +asset+; the other
-      # fields an expense needs depend on it, as listed in the API documentation. A cost is
-      # positive.
+      # fields an expense needs depend on it, as listed in the API documentation. A balance
+      # booking is never negative, and takes the +side+ of its ledger account, +debit+ or
+      # +credit+. A cost is positive, and its +vat_line_items+ carry the +vat_amount+ only: a
+      # +vat+ percentage is for income.
       #
       # @example
       #   client.expenses.create(
@@ -83,10 +85,7 @@ module Jortt # :nodoc:
       #     delivery_period: '2026-01-01',
       #     vat_type: 'btw_type_leverancier_uit_nl',
       #     total_amount_incl_vat: { value: '121.00', currency: 'EUR' },
-      #     vat_line_items: [{
-      #       vat: { value: '0.21' },
-      #       vat_amount: { value: '21.00', currency: 'EUR' }
-      #     }]
+      #     vat_line_items: [{ vat_amount: { value: '21.00', currency: 'EUR' } }]
       #   )
       #
       def create(payload)

@@ -14,12 +14,7 @@ describe Jortt::Client::Expenses do
       delivery_period: '2026-01-01',
       vat_type: 'btw_type_leverancier_uit_nl',
       total_amount_incl_vat: {value: '121.00', currency: 'EUR'},
-      vat_line_items: [
-        {
-          vat: {value: '0.21'},
-          vat_amount: {value: '21.00', currency: 'EUR'},
-        },
-      ],
+      vat_line_items: [{vat_amount: {value: '21.00', currency: 'EUR'}}],
     }
   end
 
