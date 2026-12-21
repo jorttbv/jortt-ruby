@@ -352,7 +352,8 @@ JORTT_SITE_URL=https://api.acc.jortt.nl JORTT_OAUTH_PROVIDER_URL=https://app.acc
 bundle exec rspec
 ```
 
-The cassettes are rewritten to the production URLs, and the access token is scrubbed.
+The cassettes are rewritten to the production URLs, and the access token is scrubbed. CI only
+replays cassettes, so commit them: a spec without one fails there.
 
 ### Building the gem
 

@@ -25,7 +25,9 @@ VCR.configure do |c|
   c.cassette_library_dir = 'spec/fixtures/vcr_cassettes'
   c.hook_into :webmock
   c.configure_rspec_metadata!
-  c.default_cassette_options = {record: :once}
+  # CI only replays: a missing cassette fails there rather than sending the placeholder
+  # credentials to the production API, which answers invalid_client and then throttles.
+  c.default_cassette_options = {record: ENV['CI'] ? :none : :once}
 
   # Recorded against JORTT_SITE_URL, replayed against production, so rewrite the base URL in
   # both the request line and the absolute URLs the API returns in `_links`.
