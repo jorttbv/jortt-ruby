@@ -53,6 +53,9 @@ VCR.configure do |c|
   # Recorded against JORTT_SITE_URL, replayed against production, so rewrite the base URL in
   # both the request line and the absolute URLs the API returns in `_links`.
   c.before_record do |i|
+    # Throttled: jortt_client waits and asks again, so a replay never meets this answer.
+    next i.ignore! if i.response.status.code == 429
+
     {
       ENV['JORTT_SITE_URL'] => PRODUCTION[:site],
       ENV['JORTT_OAUTH_PROVIDER_URL'] => PRODUCTION[:oauth_provider],
@@ -65,6 +68,8 @@ VCR.configure do |c|
 
     i.request.headers.delete('Authorization')
     i.response.headers.delete('Set-Cookie')
+    # Names the recording environment's hosts, and no spec reads it.
+    i.response.headers.delete('Content-Security-Policy')
 
     # Served by file storage rather than the API, so the rewrite above does not reach it.
     i.response.body = i.response.body.gsub(/"download_location":"[^"]*"/, DOWNLOAD_LOCATION)
@@ -80,6 +85,16 @@ VCR.configure do |c|
       organization = body['data']
       ORGANIZATION_DETAILS.each { |field| organization[field] &&= REDACTED }
       Array(organization['owners']).each { |owner| owner['full_name'] = REDACTED }
+      i.response.body = body.to_json
+    end
+
+    # A trade name carries its own address, email and bank account: keep only what specs read.
+    if URI(i.request.uri).path == '/v5/tradenames' && body&.dig('data', 'tradenames')
+      body['data']['tradenames'].each do |tradename|
+        tradename.each_key do |field|
+          tradename[field] = REDACTED if tradename[field].is_a?(String) && !%w[id company_name].include?(field)
+        end
+      end
       i.response.body = body.to_json
     end
   end
@@ -102,11 +117,28 @@ def jortt_client(env = 'production', scope: nil)
   ENV['JORTT_SITE_URL'] ||= urls[:site]
   ENV['JORTT_OAUTH_PROVIDER_URL'] ||= urls[:oauth_provider]
 
-  Jortt.client(
-    ENV['JORTT_CLIENT_ID'],
-    ENV['JORTT_CLIENT_SECRET'],
-    {site: jortt_site_url, oauth_provider_url: jortt_oauth_provider_url, scope: scope || ENV['JORTT_SCOPE']}.compact,
-  )
+  with_token_retries do
+    Jortt.client(
+      ENV['JORTT_CLIENT_ID'],
+      ENV['JORTT_CLIENT_SECRET'],
+      {site: jortt_site_url, oauth_provider_url: jortt_oauth_provider_url, scope: scope || ENV['JORTT_SCOPE']}.compact,
+    )
+  end
+end
+
+# Every example requests a token, and the provider throttles a burst of them with a 429
+# "Retry later" that names no wait. While recording, wait longer each time and ask again.
+def with_token_retries
+  attempts = 0
+  begin
+    yield
+  rescue OAuth2::Error => e
+    attempts += 1
+    raise unless e.response&.status == 429 && VCR.current_cassette&.recording? && attempts <= 8
+
+    sleep 5 * attempts
+    retry
+  end
 end
 
 # Jortt sends an invoice in the background and only numbers it then; it cannot be downloaded

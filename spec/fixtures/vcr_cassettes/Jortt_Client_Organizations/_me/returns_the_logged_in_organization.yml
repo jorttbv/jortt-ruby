@@ -1,0 +1,120 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://app.jortt.nl/oauth-provider/oauth/token
+    body:
+      encoding: UTF-8
+      string: grant_type=client_credentials&scope=invoicing%3Aadmin%20bookkeeping%3Aread
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:08:13 GMT
+      Status:
+      - 200 OK
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      Cache-Control:
+      - no-store
+      Vary:
+      - Accept,X-Requested-With
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      Pragma:
+      - no-cache
+      X-Request-Id:
+      - af898272-54b4-4b9c-8baf-62c91ea04d10
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Etag:
+      - W/"7d9729de8f997c38cc30eece08da451c"
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 9158fa1ac72d0c0684fe558c8655aeda.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - rNgIWowFD6hl25u7J-vvqrugDDwl4Vozwq7FU5DqjFY-Nl0EQv9_pw==
+    body:
+      encoding: UTF-8
+      string: '{"access_token":"access_token","token_type":"Bearer","expires_in":7200,"scope":"invoicing:admin
+        bookkeeping:read","created_at":1797862093}'
+  recorded_at: Mon, 21 Dec 2026 14:08:13 GMT
+- request:
+    method: get
+    uri: https://api.jortt.nl/v5/organizations/me
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:08:13 GMT
+      Server:
+      - Apache
+      X-Request-Id:
+      - 395ef6adbd5ced5a97f50582c0b8f5bf
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 200 OK
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Vary:
+      - Accept-Encoding
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 7f0813b44b225b7cfed233d5c2caab52.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - b6FOu24rkcqTbzAbUawUJoq9Dld62EieBFDxMJvHIaWtcDCeZ_R4Jg==
+    body:
+      encoding: UTF-8
+      string: '{"data":{"id":"9e9836e0-3c2c-4deb-afb3-03bf7db6b55e","company_name":"Thinka","company_name_line_2":"[redacted]","address_street":"[redacted]","address_postal_code":"[redacted]","address_city":"[redacted]","address_country_code":"NL","address_country_name":"Nederland","tax_registration_number":"[redacted]","chamber_of_commerce_number":"[redacted]","bank_account_iban":"[redacted]","bank_account_bban":"[redacted]","bank_account_bic":"[redacted]","bank_account_holder_name":"[redacted]","legal_form":"bv","has_staff":false,"has_company_car":false,"website":null,"phonenumber":"[redacted]","invoice_from_email":"[redacted]","invoice_from_email_confirmed":true,"data_complete_for_sending_invoices":true,"vat_type":"vat","default_vat":{"value":"0.21","category":null},"one_stop_shop_enabled":true,"vat_for_margin_goods_enabled":false,"vat_for_travel_services_enabled":false,"vat_tax_number":null,"healthcare_profession":false,"healthcare_big_registration_number":null,"healthcare_agb_code":null,"healthcare_agb_practice_code":null,"has_mollie":false,"has_peppol_access":false,"access_to_jortt_zzp":true,"access_to_jortt_mkb":true,"access_to_jortt_plus":true,"jortt_start_date":"2026-12-21T14:56:30.651+01:00","owners":[{"id":"8866a64f-e202-4b10-8a83-d9cdcc9742f5","full_name":"[redacted]"}]}}'
+  recorded_at: Mon, 21 Dec 2026 14:08:13 GMT
+recorded_with: VCR 6.4.1

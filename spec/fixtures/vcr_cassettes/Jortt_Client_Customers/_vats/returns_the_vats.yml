@@ -1,0 +1,320 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://app.jortt.nl/oauth-provider/oauth/token
+    body:
+      encoding: UTF-8
+      string: grant_type=client_credentials&scope=invoicing%3Aadmin%20bookkeeping%3Aread
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:04:19 GMT
+      Status:
+      - 200 OK
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      Cache-Control:
+      - no-store
+      Vary:
+      - Accept,X-Requested-With
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      Pragma:
+      - no-cache
+      X-Request-Id:
+      - 5b099449-655d-4d9f-9ba0-79ebc042441e
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Etag:
+      - W/"49b912b5dfd53e473653eb9732a682ab"
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 be95b2ba3a5805485c26e84ad1dd7a2e.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - YOaXXaiyddQpHa9E94ItMipnNskKQjbvzi84Na7fxYF_eXX2_FtGdA==
+    body:
+      encoding: UTF-8
+      string: '{"access_token":"access_token","token_type":"Bearer","expires_in":7200,"scope":"invoicing:admin
+        bookkeeping:read","created_at":1797861858}'
+  recorded_at: Mon, 21 Dec 2026 14:04:19 GMT
+- request:
+    method: post
+    uri: https://api.jortt.nl/v5/customers
+    body:
+      encoding: UTF-8
+      string: '{"is_private":true,"customer_name":"Jane Doe","address_country_code":"NL"}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1682'
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:04:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 8ee798ccfd6df0c577ad2abfbbdef673
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 201 Created
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 c26e94322027d14813c3c25e1b340274.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - OOWefzVeBwfyiPh5xve9lFe6yN3mv1oOX-JefpJLYkTK0MCcVgVfxg==
+    body:
+      encoding: UTF-8
+      string: '{"data":{"id":"67c1d7ac-fefc-47e9-ac11-ba479c95487a","is_private":true,"customer_name":"Jane
+        Doe","address_street":null,"address_postal_code":null,"address_city":null,"address_country_code":"NL","address_country_name":"Nederland","address_extra_information":null,"attn":null,"email":null,"cc_emails":[],"shift_vat":false,"vat_number":null,"coc_number":null,"salutation":null,"initials":null,"first_name":null,"last_name":null,"date_of_birth":null,"citizen_service_number":null,"phonenumber":null,"website":null,"email_salutation":"Geachte
+        heer, mevrouw,","additional_information":null,"payment_term":30,"invoice_language":"nl","reference":null,"mollie_direct_debit_status":null,"mollie_customer_id":null,"mollie_mandate_id":null,"tradename_id":null,"default_discount_description":null,"peppol_scheme_code":null,"peppol_identifier":null,"created_at":"2026-12-21T15:04:19.165+01:00","updated_at":"2026-12-21T15:04:19.165+01:00","payment_method_invoice":"pay_later","default_ledger_account_id":null,"default_discount_percentage":null,"label_ids":[],"archived":false,"_links":{"self":{"href":"/raisin/v5/customers/67c1d7ac-fefc-47e9-ac11-ba479c95487a","title":"This
+        customer"},"archived":{"href":"/raisin/v5/customers/67c1d7ac-fefc-47e9-ac11-ba479c95487a/archived","title":"Archive
+        or restore","method":"PUT"},"totals":{"href":"/raisin/v5/customers/67c1d7ac-fefc-47e9-ac11-ba479c95487a/totals","title":"Invoice
+        totals"},"vat_percentages":{"href":"/raisin/v5/customers/67c1d7ac-fefc-47e9-ac11-ba479c95487a/vat_percentages","title":"Valid
+        VAT percentages"},"direct_debit_mandate":null,"ledger_accounts":{"href":"/raisin/v5/invoices/ledger_accounts","title":"Ledger
+        accounts for lines"}}}}'
+  recorded_at: Mon, 21 Dec 2026 14:04:19 GMT
+- request:
+    method: post
+    uri: https://api.jortt.nl/v5/customers
+    body:
+      encoding: UTF-8
+      string: '{"is_private":true,"customer_name":"John Doe"}'
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1682'
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:04:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 47d31a1cf951f3accabdb26207473711
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 201 Created
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 916d412afdd39cf0d9689036f0f43bb4.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - pnl9Ygc_6uRPTtvMBLg6L7f0aUn_1a66A_l1ACXQlJyOFT3can5mzQ==
+    body:
+      encoding: UTF-8
+      string: '{"data":{"id":"3357fb3f-f09c-4b67-9a4f-503bb054604f","is_private":true,"customer_name":"John
+        Doe","address_street":null,"address_postal_code":null,"address_city":null,"address_country_code":"NL","address_country_name":"Nederland","address_extra_information":null,"attn":null,"email":null,"cc_emails":[],"shift_vat":false,"vat_number":null,"coc_number":null,"salutation":null,"initials":null,"first_name":null,"last_name":null,"date_of_birth":null,"citizen_service_number":null,"phonenumber":null,"website":null,"email_salutation":"Geachte
+        heer, mevrouw,","additional_information":null,"payment_term":30,"invoice_language":"nl","reference":null,"mollie_direct_debit_status":null,"mollie_customer_id":null,"mollie_mandate_id":null,"tradename_id":null,"default_discount_description":null,"peppol_scheme_code":null,"peppol_identifier":null,"created_at":"2026-12-21T15:04:19.348+01:00","updated_at":"2026-12-21T15:04:19.348+01:00","payment_method_invoice":"pay_later","default_ledger_account_id":null,"default_discount_percentage":null,"label_ids":[],"archived":false,"_links":{"self":{"href":"/raisin/v5/customers/3357fb3f-f09c-4b67-9a4f-503bb054604f","title":"This
+        customer"},"archived":{"href":"/raisin/v5/customers/3357fb3f-f09c-4b67-9a4f-503bb054604f/archived","title":"Archive
+        or restore","method":"PUT"},"totals":{"href":"/raisin/v5/customers/3357fb3f-f09c-4b67-9a4f-503bb054604f/totals","title":"Invoice
+        totals"},"vat_percentages":{"href":"/raisin/v5/customers/3357fb3f-f09c-4b67-9a4f-503bb054604f/vat_percentages","title":"Valid
+        VAT percentages"},"direct_debit_mandate":null,"ledger_accounts":{"href":"/raisin/v5/invoices/ledger_accounts","title":"Ledger
+        accounts for lines"}}}}'
+  recorded_at: Mon, 21 Dec 2026 14:04:19 GMT
+- request:
+    method: get
+    uri: https://api.jortt.nl/v5/customers/67c1d7ac-fefc-47e9-ac11-ba479c95487a/vat_percentages
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '85'
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:04:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 8cb7ca8e2e91fcfac9e1229b183c8159
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 200 OK
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 a2bbc9a5f1a7ffcf013479d79f036bbc.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - YSGN1K4e2q9MzT3cSbs5IzyqiBAqQ_4NwmfQiZ_e6JwpFgWWG5JdwQ==
+    body:
+      encoding: UTF-8
+      string: '{"data":{"vats":[{"value":"0.21","category":null},{"value":"0.09","category":null}]}}'
+  recorded_at: Mon, 21 Dec 2026 14:04:19 GMT
+- request:
+    method: delete
+    uri: https://api.jortt.nl/v5/customers/67c1d7ac-fefc-47e9-ac11-ba479c95487a
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 204
+      message: No Content
+    headers:
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:04:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - 57294dd8f03858f5d46e97ef8372c885
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 204 No Content
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 8c1b0d772e0acbdf68d346f16fbb34ea.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - "-zlBJtj5872YB1G04_zJo62MbTa820L6MkiXMdzlsHV7W9rXDBiEEA=="
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Mon, 21 Dec 2026 14:04:19 GMT
+- request:
+    method: delete
+    uri: https://api.jortt.nl/v5/customers/3357fb3f-f09c-4b67-9a4f-503bb054604f
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 204
+      message: No Content
+    headers:
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:04:19 GMT
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      X-Request-Id:
+      - a773c5908426431b52a40a1eaae7eed0
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 204 No Content
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 7f0813b44b225b7cfed233d5c2caab52.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - cPyNxf3H9QMB7TpegBJZsGr4uIGVzxFDGEVhHSDnA8rZxU7IsUqWDQ==
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Mon, 21 Dec 2026 14:04:19 GMT
+recorded_with: VCR 6.4.1

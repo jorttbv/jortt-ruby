@@ -1,0 +1,123 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://app.jortt.nl/oauth-provider/oauth/token
+    body:
+      encoding: UTF-8
+      string: grant_type=client_credentials&scope=invoicing%3Aadmin%20bookkeeping%3Aread
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Content-Type:
+      - application/x-www-form-urlencoded
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:08:12 GMT
+      Status:
+      - 200 OK
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Server:
+      - Apache
+      Cache-Control:
+      - no-store
+      Vary:
+      - Accept,X-Requested-With
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      Pragma:
+      - no-cache
+      X-Request-Id:
+      - 8f65414f-959d-44d5-993a-29f53f36a304
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Content-Type-Options:
+      - nosniff
+      Etag:
+      - W/"62c3f5d21ffa14ca2ec58d9be86e8b3d"
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 552fc57e69ec905c4246244771e7453a.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - lodSUgEyFd3lWXP64thQFQN3X-LVfjjCMM6XWENdNTKhEVhcG7cJMQ==
+    body:
+      encoding: UTF-8
+      string: '{"access_token":"access_token","token_type":"Bearer","expires_in":7200,"scope":"invoicing:admin
+        bookkeeping:read","created_at":1797862092}'
+  recorded_at: Mon, 21 Dec 2026 14:08:12 GMT
+- request:
+    method: get
+    uri: https://api.jortt.nl/v5/invoices/ledger_accounts
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Date:
+      - Mon, 21 Dec 2026 14:08:12 GMT
+      Server:
+      - Apache
+      X-Request-Id:
+      - 4135d539337de94795fa51a55c3db7be
+      X-Content-Type-Options:
+      - nosniff
+      Status:
+      - 200 OK
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      Vary:
+      - Accept-Encoding
+      X-Cache:
+      - Miss from cloudfront
+      Via:
+      - 1.1 36a7c1e18cbe5ff8281d77427bf1c0e6.cloudfront.net (CloudFront)
+      X-Amz-Cf-Pop:
+      - AMS58-P6
+      X-Amz-Cf-Id:
+      - JU5YmtjsSQPPJK0pbB1sRT9XAe7vtKvXUrh06Gpw8YrCd9ppp832iw==
+    body:
+      encoding: ASCII-8BIT
+      string: '{"data":{"ledger_accounts":[{"ledger_account_id":"a2cb24ff-5634-44b5-83b2-78dd9a38eb89","parent_ledger_account_id":"c6fe9fe2-1db1-4286-8636-4fd4ed95adcc","name":"Omzet","selectable":false},{"ledger_account_id":"6411a5e7-47a5-4715-8f11-71b8a70ca773","parent_ledger_account_id":"a2cb24ff-5634-44b5-83b2-78dd9a38eb89","name":"Omzet
+        uit facturen","selectable":true},{"ledger_account_id":"0d1687dc-36e7-4d36-b5d7-b58843c17584","parent_ledger_account_id":"a2cb24ff-5634-44b5-83b2-78dd9a38eb89","name":"Diverse
+        omzet","selectable":true},{"ledger_account_id":"ef52d510-ef9e-48f3-815c-01956725b052","parent_ledger_account_id":"422f4d51-fbb7-4089-9167-37fba6c568a2","name":"Inkoopkosten","selectable":false},{"ledger_account_id":"4b856158-721a-42ec-b799-44198a470ab1","parent_ledger_account_id":"ef52d510-ef9e-48f3-815c-01956725b052","name":"Inkoop","selectable":true},{"ledger_account_id":"88c053ce-4d61-41a7-b37f-232dc5ab3f0c","parent_ledger_account_id":"d3b386e7-62f1-4613-b77c-4765ae920f6f","name":"Verkoopkosten","selectable":true},{"ledger_account_id":"84765a6a-d791-4b6b-bc76-7c97b29dd043","parent_ledger_account_id":"ef52d510-ef9e-48f3-815c-01956725b052","name":"Uitbesteed
+        werk","selectable":true}],"default_ledger_account_id":"6411a5e7-47a5-4715-8f11-71b8a70ca773"}}'
+  recorded_at: Mon, 21 Dec 2026 14:08:12 GMT
+recorded_with: VCR 6.4.1
